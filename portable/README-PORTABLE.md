@@ -11,7 +11,7 @@ NVIDIA driver, nothing is installed on your PC. The models and settings stay in 
 2. Double-click **`SETUP.bat`**. It walks you through six steps with plain-English messages:
    1. **Your PC**: finds your NVIDIA card and picks the best quality setting for it.
    2. **Docker Desktop**: checks it is installed and running. If it is missing, SETUP offers to install it with `winget`.
-   3. **Memory setting (optional)**: adds `autoMemoryReclaim=dropcache` to your `.wslconfig` so Windows gets its RAM back after Iris stops. A backup is made first.
+   3. **Memory and disk setting (optional)**: adds `autoMemoryReclaim=dropcache` and `sparseVhd=true` to your `.wslconfig` so Windows gets its RAM back after Iris stops and Docker's virtual disk stops creeping up. A backup is made first.
    4. **Iris image**: downloads `amapcvlab/abot-world:v0-env` once (about 15 GB).
    5. **Model files**: makes sure the ~28 GB of model files are in the fast Linux Docker volume
       `abot-world-checkpoints` (see below). Files already there are checked and skipped. If this
@@ -156,7 +156,7 @@ Also commit the code changes the web UI depends on (`abot_world/`, `web_client/`
 | `PLAY.bat` | Starts this folder's Iris and opens the browser. Options: a quality setting, `nobrowser`, `dryrun`. |
 | `STOP.bat` | Stops this folder's Iris. Option `remove` also deletes its container (PLAY.bat creates it again). |
 | `portable\docker\docker-compose.yml` | The same container settings as `START-WEB.bat`: all GPUs, `ipc: host`, 32 GB shared-memory RAM cache, open-file limit 65536, the same environment, container port 2233, and the models from the `abot-world-checkpoints` Linux volume. The web address is on this PC only. |
-| `portable\docker\configure_wsl.ps1` | The optional `.wslconfig` memory setting (backup first). |
+| `portable\docker\configure_wsl.ps1` | The optional `.wslconfig` memory and disk setting (backup first). |
 | `portable\tools\` | The PowerShell scripts behind the .bat files, the model downloader (runs inside the image), and the release builder. |
 | `portable\configs\` | Quality settings for GPUs other than the 16 GB default. |
 

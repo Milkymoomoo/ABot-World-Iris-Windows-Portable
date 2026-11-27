@@ -65,7 +65,8 @@ are cleaned up automatically on every start and stop. The models live in a share
 PowerShell scripts in `portable/tools/` drive `portable/docker/docker-compose.yml` (all GPUs, `ipc: host`, large shared
 memory, open-file limit 65536). Reading the 11 GB text encoder from a Windows folder through WSL 2 is very slow and can
 freeze the PC, so models are always read from the Linux volume. An optional `.wslconfig` step lets Windows take its RAM
-back after Iris stops. → [Read more](portable/README-PORTABLE.md)
+back after Iris stops (`autoMemoryReclaim=dropcache`) and keeps Docker's virtual disk (`docker_data.vhdx`) from creeping
+up over time (`sparseVhd=true`). → [Read more](portable/README-PORTABLE.md)
 
 </details>
 
@@ -163,7 +164,8 @@ To pick a different one, run `PLAY.bat 576p` or `PLAY.bat nvfp4` from a Command 
 | Docker Desktop will not start | Open it yourself and finish its prompts (licence, WSL update, restart). Then run `SETUP.bat` again. |
 | Setup stopped partway | Run `SETUP.bat` again. Finished steps are skipped and downloads resume. |
 | Very slow, or GPU memory full | Close other GPU programs, or use `PLAY.bat 480p`. |
-| Windows still uses lots of RAM after Stop or Kill | Wait 10 to 30 seconds. If it stays high, run `SETUP.bat`, say yes to the memory setting, and restart Docker Desktop. |
+| Windows still uses lots of RAM after Stop or Kill | Wait 10 to 30 seconds. If it stays high, run `SETUP.bat`, say yes to the memory and disk setting, and restart Docker Desktop. |
+| Docker's disk (`docker_data.vhdx`) keeps growing | Run `SETUP.bat` and say yes to the memory and disk setting. It adds `sparseVhd=true`, so freed space goes back to Windows. For a disk that already exists, close Docker Desktop and run `wsl --manage docker-desktop --set-sparse true`. |
 | A text box will not take typing | Refresh the page (`Ctrl+F5`) after updating, so the browser loads the new styles. |
 
 More fixes are in [portable/README-PORTABLE.md](portable/README-PORTABLE.md#troubleshooting).

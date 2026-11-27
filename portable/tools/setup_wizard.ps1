@@ -63,13 +63,14 @@ if ($engine) {
 }
 
 # ------------------------------------------------------------------ 3
-Banner 'STEP 3/6' 'Memory setting (optional)' "Docker on Windows can keep RAM after Iris stops. One setting in your .wslconfig file`n(autoMemoryReclaim=dropcache) makes it give the RAM back to Windows. If you have no limit yet,`nit also caps Docker at about 60% of your RAM so Windows stays responsive. A backup is made first."
+Banner 'STEP 3/6' 'Memory and disk setting (optional)' "Docker on Windows can hold on to RAM and disk space after Iris stops. Two settings in your`n.wslconfig file fix that: autoMemoryReclaim=dropcache gives unused RAM back to Windows, and`nsparseVhd=true lets Docker's virtual disk (docker_data.vhdx) shrink again instead of creeping up`nevery run. If you have no limit yet, it also caps Docker at about 60% of your RAM. A backup is made first."
 $wslcfg = Join-Path $env:USERPROFILE '.wslconfig'
 $hasDrop = (Test-Path $wslcfg) -and (Select-String -Path $wslcfg -Pattern '^\s*autoMemoryReclaim\s*=\s*dropcache' -Quiet)
-if ($hasDrop) { Ok 'Already set in .wslconfig.' }
+$hasSparse = (Test-Path $wslcfg) -and (Select-String -Path $wslcfg -Pattern '^\s*sparseVhd\s*=\s*true' -Quiet)
+if ($hasDrop -and $hasSparse) { Ok 'Already set in .wslconfig (RAM and disk space go back to Windows).' }
 elseif ($NoWsl) { Info 'Skipped (you asked).' }
-elseif ($DryRun) { Info 'Dry run: a real run would offer to add autoMemoryReclaim=dropcache to .wslconfig.' }
-elseif (Ask-YesNo 'Add this setting now? (takes effect after Docker Desktop or the PC restarts)' $true) {
+elseif ($DryRun) { Info 'Dry run: a real run would offer to add autoMemoryReclaim=dropcache (RAM) and sparseVhd=true (disk space) to .wslconfig, so Docker gives unused RAM and disk space back to Windows.' }
+elseif (Ask-YesNo 'Add these settings now? (takes effect after Docker Desktop or the PC restarts)' $true) {
   & (Join-Path $Portable 'docker\configure_wsl.ps1') -Yes
 } else { Info 'Skipped. You can run portable\docker\configure_wsl.ps1 later.' }
 
