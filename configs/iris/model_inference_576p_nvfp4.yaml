@@ -1,0 +1,19 @@
+# 576p (1024x576) + NVFP4 + FantasyDecoder for ABot-World 0.5 Iris on a 16 GB GPU.
+# Merged over default_config.yaml and long_forcing_dmd.yaml.
+# Pixel size is latent * 16. [1, 31, 48, 36, 64] => 1024x576.
+# use_fp8_gemm is the existing "enable quantized GEMM" flag.
+# quant_type: nvfp4 selects lightx2v_kernel cutlass_scaled_nvfp4_mm.
+# FantasyDecoder is used instead of the full Wan2.2 VAE so 576p/720p
+# decode does not spill a 16 GB card into WDDM shared memory.
+vae_type: fantasydecoder
+fantasydecoder_checkpoint: checkpoints/ABot-World-0-5-5B-Iris/FantasyDecoder/model.pt
+use_fp8_gemm: true
+quant_type: nvfp4
+seed: 42
+
+image_or_video_shape:
+  - 1
+  - 31
+  - 48
+  - 36
+  - 64

@@ -1,0 +1,8 @@
+# ---- ABot-World Iris (Docker version): never commit machine-specific or downloaded files ----
+instance.json
+hf_cache/
+release/
+*.log
+__pycache__/
+# Personal play data elsewhere in the repo (web_client/world_saves/, web_client/.bak_*/,
+# custom presets/refs) is ignored by the repository's root .gitignore.

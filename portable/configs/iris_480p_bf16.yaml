@@ -1,0 +1,15 @@
+# ABot-World Iris Docker profile (picked by SETUP.bat/PLAY.bat): 832x480 BF16, no FP8 (RTX 30 / Ampere with >=24 GB)
+# Merged over configs/iris/default_config.yaml + long_forcing_dmd.yaml.
+# Pixel size = latent * 16  ->  832x480.
+vae_type: fantasydecoder
+fantasydecoder_checkpoint: checkpoints/ABot-World-0-5-5B-Iris/FantasyDecoder/model.pt
+use_fp8_gemm: false
+quant_type: "fp8-per-token"
+seed: 42
+
+image_or_video_shape:
+  - 1
+  - 31
+  - 48
+  - 30
+  - 52

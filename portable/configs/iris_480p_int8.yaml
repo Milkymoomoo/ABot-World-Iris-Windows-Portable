@@ -1,0 +1,15 @@
+# ABot-World Iris Docker profile (picked by SETUP.bat/PLAY.bat): 832x480 INT8 Triton GEMM (EXPERIMENTAL, RTX 30 / Ampere <24 GB)
+# Merged over configs/iris/default_config.yaml + long_forcing_dmd.yaml.
+# Pixel size = latent * 16  ->  832x480.
+vae_type: fantasydecoder
+fantasydecoder_checkpoint: checkpoints/ABot-World-0-5-5B-Iris/FantasyDecoder/model.pt
+use_fp8_gemm: true
+quant_type: "int8-triton"
+seed: 42
+
+image_or_video_shape:
+  - 1
+  - 31
+  - 48
+  - 30
+  - 52

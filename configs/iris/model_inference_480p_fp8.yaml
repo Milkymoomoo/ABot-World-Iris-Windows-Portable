@@ -1,0 +1,18 @@
+# 480p + FP8 overlay for ABot-World 0.5 Iris on a 16 GB GPU.
+# Merged over default_config.yaml and long_forcing_dmd.yaml.
+#
+# Pixel size is latent * 16. [1, 31, 48, 30, 52] => 832x480.
+# use_fp8_gemm uses native torch._scaled_mm on compute capability 8.9+
+# (RTX 5070 Ti is sm_120). FantasyDecoder is the default faster decoder.
+vae_type: fantasydecoder
+fantasydecoder_checkpoint: checkpoints/ABot-World-0-5-5B-Iris/FantasyDecoder/model.pt
+use_fp8_gemm: true
+quant_type: "fp8-per-token"
+seed: 42
+
+image_or_video_shape:
+  - 1
+  - 31
+  - 48
+  - 30
+  - 52

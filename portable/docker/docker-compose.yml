@@ -1,0 +1,61 @@
+# ABot-World Iris - Docker Compose file used by PLAY.bat (via portable\tools\play.ps1).
+#
+# Reproduces C:\WORLD_AI\START-WEB.bat's `docker run` 1:1 (same image, GPU, ipc, shm,
+# ulimit, environment, container port 2233 and the native Linux checkpoints volume),
+# with two drop-in additions:
+#   * each copy of the folder gets its own project + container name (folder name + short
+#     fingerprint of its full path), so one folder never replaces another folder's
+#     container or one you started by hand (for example abot-world-iris);
+#   * the host port is picked automatically (7860, or the next free one).
+# PLAY.bat fills in every ABOT_* value. Running `docker compose up` here without
+# PLAY.bat stops with an error on purpose instead of guessing a name.
+name: ${ABOT_PROJECT:?start Iris with PLAY.bat - it sets ABOT_PROJECT}
+services:
+  iris:
+    image: ${ABOT_IMAGE:-amapcvlab/abot-world:v0-env}
+    container_name: ${ABOT_CONTAINER:?start Iris with PLAY.bat - it sets ABOT_CONTAINER}
+    labels:
+      io.abot.repo: ${ABOT_REPO_PATH:?start Iris with PLAY.bat - it sets ABOT_REPO_PATH}
+    gpus: all            # --gpus all
+    ipc: host            # --ipc=host
+    shm_size: 32gb       # --shm-size=32GB  (/dev/shm = RAM cache for the web UI's frames)
+    ulimits:             # --ulimit nofile=65536:65536
+      nofile: { soft: 65536, hard: 65536 }
+    command: ["python", "web_client/app.py"]
+    init: true           # tiny init as PID 1: forwards docker stop's SIGTERM, reaps compile workers
+    stop_grace_period: 30s
+    environment:
+      CUDA_ID: ${CUDA_ID:-0}
+      CUDA_VISIBLE_DEVICES: ${CUDA_ID:-0}
+      ABOTWORLD_DEBUG_FRONTEND: ${ABOT_UI_ONLY:-0}   # always 0 for play (1 = web page only, for testing)
+      PYTHONUNBUFFERED: "1"
+      ABOTWORLD_CONFIG: ${ABOT_CONFIG:-configs/iris/model_inference_480p_fp8.yaml}
+      ABOTWORLD_SERVER_NAME: 0.0.0.0
+      ABOTWORLD_SERVER_PORT: "2233"
+      # RAM hygiene (web_client/app.py applies the same defaults if started by hand):
+      # glibc otherwise keeps up to 8 x 32 malloc arenas full of freed loader memory, and
+      # torch._inductor would fork one compile worker per CPU thread (32) next to a
+      # multi-GB parent process.
+      MALLOC_ARENA_MAX: "2"
+      TORCHINDUCTOR_COMPILE_THREADS: ${TORCHINDUCTOR_COMPILE_THREADS:-4}
+      # Optional play settings, passed through only when set before PLAY.bat
+      ABOT_MAX_BLOCKS:
+      ABOT_MAX_AUTO_LOCATIONS:
+    ports:
+      - "127.0.0.1:${ABOT_PORT:-7860}:2233"   # this PC only, not shared on your network
+    volumes:
+      # The whole folder (code, web UI, presets, configs, saves) - small files only
+      - ../..:/workspace/ABot-World
+      # Model weights (~28 GB) in a native Linux Docker volume, NOT a Windows folder:
+      # Iris memory-maps the 11 GB text encoder, which over WSL2's 9p share is very slow
+      # and can freeze the PC. Shared by every copy of this folder.
+      - checkpoints:/workspace/ABot-World/checkpoints
+      # Hugging Face download cache, also on a Linux volume
+      - hf-cache:/root/.cache/huggingface
+volumes:
+  checkpoints:
+    name: ${ABOT_CKPT_VOLUME:-abot-world-checkpoints}
+    external: true       # created by SETUP.bat / PLAY.bat (docker volume create) if missing
+  hf-cache:
+    name: ${ABOT_HF_VOLUME:-abot-world-hf-cache}
+    external: true

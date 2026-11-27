@@ -1,0 +1,21 @@
+# 720p (1280x704, official default aspect) + NVFP4 + full Wan2.2 VAE for ABot-World 0.5 Iris.
+# Merged over default_config.yaml and long_forcing_dmd.yaml.
+# Pixel size is latent * 16. [1, 31, 48, 44, 80] => 1280x704.
+# use_fp8_gemm is the existing "enable quantized GEMM" flag.
+# quant_type: nvfp4 selects lightx2v_kernel cutlass_scaled_nvfp4_mm.
+# vae_type: wan2.2 lets the pipeline build WanVAEWrapper from vae_kwargs
+# (checkpoints/ABot-World-0-5-5B-Iris/Wan2.2_VAE.pth).
+vae_type: wan2.2
+vae_kwargs:
+  vae_type: Wan2.2_VAE
+  pretrained_path: checkpoints/ABot-World-0-5-5B-Iris/Wan2.2_VAE.pth
+use_fp8_gemm: true
+quant_type: nvfp4
+seed: 42
+
+image_or_video_shape:
+  - 1
+  - 31
+  - 48
+  - 44
+  - 80

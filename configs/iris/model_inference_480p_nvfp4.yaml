@@ -1,0 +1,21 @@
+# 480p + NVFP4 overlay for ABot-World 0.5 Iris on a 16 GB GPU.
+# Merged over default_config.yaml and long_forcing_dmd.yaml.
+#
+# Pixel size is latent * 16. [1, 31, 48, 30, 52] => 832x480.
+# use_fp8_gemm is the existing "enable quantized GEMM" flag (kept for
+# compatibility with the loader). quant_type: nvfp4 selects
+# lightx2v_kernel cutlass_scaled_nvfp4_mm / scaled_nvfp4_quant
+# (RTX 5070 Ti is sm_120). FantasyDecoder is the default faster decoder.
+# Same checkpoints as the FP8 config; no re-download.
+vae_type: fantasydecoder
+fantasydecoder_checkpoint: checkpoints/ABot-World-0-5-5B-Iris/FantasyDecoder/model.pt
+use_fp8_gemm: true
+quant_type: nvfp4
+seed: 42
+
+image_or_video_shape:
+  - 1
+  - 31
+  - 48
+  - 30
+  - 52

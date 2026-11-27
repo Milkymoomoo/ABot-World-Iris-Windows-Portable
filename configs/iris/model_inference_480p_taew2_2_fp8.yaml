@@ -1,0 +1,14 @@
+# 480p + FP8 overlay using the lighter TAEW2.2 decoder instead of FantasyDecoder.
+# Same latent/pixel shape as model_inference_480p_fp8.yaml (832x480).
+vae_type: taew2_2
+taew2_2_checkpoint: checkpoints/ABot-World-0-5-5B-Iris/taew2_2.pth
+use_fp8_gemm: true
+quant_type: "fp8-per-token"
+seed: 42
+
+image_or_video_shape:
+  - 1
+  - 31
+  - 48
+  - 30
+  - 52
